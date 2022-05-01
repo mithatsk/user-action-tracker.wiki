@@ -17,5 +17,6 @@ Advice:
 The advice we implement outputs class names, method names,response of methods, type names, execution duration, execution time, and parameters.
 ##
 
-The next focus of our project is to parse the json file and replicate the actions by creating a bot. 
+Please check out [technical document](https://github.com/mithatsk/user-action-tracker/wiki/User-Actions-Tracking-Layer) for more detailed information and insight regarding tracking layer
 
+The next focus of our project is to parse the JSON file and replicate the actions by creating a bot. 
