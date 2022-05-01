@@ -1,3 +1,5 @@
+User Actions Tracker
+
 The goal of this repository is to develop a tracking layer for a project and logging detailed information. Then, we will develop a bot that can replicate user actions using the logged information. 
 
 We chose a project “account management” to implement our user action tracker, which manage the bank account of individuals. In order to inject user action tracking routines with minimal changes to the existing codebase, we used AOP method. We created our own logger ASELogger to log the user actions. Then, we saved the logs into json file and stored it in which defined in the application.properties.
