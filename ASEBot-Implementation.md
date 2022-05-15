@@ -1,8 +1,8 @@
 # Bot that replicates user actions
 
-Our goal is to create a bot that can replicate user action sequences by using the information stored by the tracking layer.
+Our goal is to create a bot that can replicate user action sequences by using the information stored by the tracking layer. We want to track and replicate AccountService.java class from our main code (project).
 
-Our first step is to read the logged information and cast it to java object instance. We can cast the string into an array of LoggedMethod instances as below.
+Our first step is to read the logged information and cast it to a java object instance. We can cast the string into an array of LoggedMethod instances as below.
 
 
 ```java
@@ -10,7 +10,7 @@ String actions = "[" + logger.read() + "]";
 LoggedMethod[] loggedMethods = asObject(actions, LoggedMethod[].class);
 ```
 
-Next step is to loop through each instance within the `loggedMethods` array. `replicateActions` will look like this:
+The next step is to loop through each instance within the `loggedMethods` array. `replicateActions` will look like this:
 
 ```java
 public void replicateActions() throws Exception {
@@ -35,17 +35,21 @@ if (methodName == "createAccount") {
 }
 ```
 
-Above code contains a pseudo code for some of the cases. We come across several issues with above approach:
+The above code contains a pseudo-code for some of the cases. We come across several issues with the above approach:
 
-1. For larger projects, this approach will require us to write too many hard coded cases.
-2. We have to update the implementation each time main code changes. If new methods are added, we have to add ne if cases.
-3. This is prone to error! If method names change this would throw a build time error. But there is a worse case. If argument order changes experience a run-time error. Let's say argument orders have changed for `createAccount` method, this would not throw any error during build time since they are both type of String but would not work during run-time.
-For example, if deposit method's second argument type changes from Double to Int, we will need to update our implementation for the bot.
+1. For larger projects, this approach will require us to write too many hard-coded cases.
+2. We have to update the implementation each time the main code changes. If new methods are added, we will have to add additional if cases.
+3. This is prone to error! If method names change this would throw a build time error. But there is a worse case. If argument order changes experience a run-time error. Let's say argument orders have changed for `createAccount` method, this would not throw any error during build time since they are both types of String but would not work during run-time.
+For example, if the deposit method's second argument type changes from Double to Int, we will need to update our implementation for the bot.
 
 
-This approach is not feasible because, it is not sustainable for projects that receives frequent updates. It is prone to both build time and runtime error. 
+This approach is not feasible because it is not sustainable for projects that receive frequent updates. It is prone to both build time and runtime errors. 
 
-In order to achieve maintainabilty and scalability, we need to do three things inside the invoke method:
+In order to achieve this separation of logic, we have used an approach called reflection in java. Reflection gives us information regarding the class that the object corresponds to and allows us to invoke available methods at runtime.
+
+We have used the following methods from the reflection API to get the class name, construct the instance and invoke the methods.
+
+We need to do three things inside the invoke method:
 
 1. Initialize the instance responsible for executing the logged actions.
 
@@ -66,7 +70,7 @@ private Object constructInstance(LoggedMethod loggedMethod) throws Exception {
 }
 ```
 
-2. Construct parameter types for each argument to be passed in the method invocation. For instance, an argument type of Int should be passed as an Int type when we pass the argument value. Parameter types are needed for intializing the method object that we will call for invoking.
+2. Construct parameter types for each argument to be passed in the method invocation. For instance, an argument type of Int should be passed as an Int type when we pass the argument value. Parameter types are needed for initializing the method object that we will call for invoking.
 
 ```java
 private Class<?>[] constructParameterTypes(ArrayList<LoggedArgument> arguments) {
@@ -86,9 +90,9 @@ private Class<?>[] constructParameterTypes(ArrayList<LoggedArgument> arguments) 
 ```
 
 
-In the above code we are using the stream function on arguments array list and mapping the result to parameter types and arguments respectively.
+In the above code, we are using the stream function on the arguments array list and mapping the result to parameter types and arguments respectively.
 
-3. Construct the argument value with the corresponding parameter type.
+Construct the argument value with the corresponding parameter type.
 
 ```java
 private Object[] constructArgs(ArrayList<LoggedArgument> arguments) {
@@ -108,7 +112,7 @@ private Object[] constructArgs(ArrayList<LoggedArgument> arguments) {
 }
 ```
 
-We can define the toObject method to initialize the property with given class type and string value.
+We can define the toObject method to initialize the property with the given class type and string value.
 
 ```java
 public static Object toObject(Class clazz, String value) {
@@ -123,7 +127,7 @@ public static Object toObject(Class clazz, String value) {
 }
 ```
 
-But we can further improve this by using `PropertyEditor` instead of a long list of if cases that is only bound to the ones that we define in the method definition. The final method definition for creating arguments should look like below:
+But we can further improve this by using `PropertyEditor` instead of a long list of if cases that is only bound to the ones that we define in the method definition. The final method definition for creating arguments should look like this:
 
 ```java
 private Object[] constructArgs(ArrayList<LoggedArgument> arguments) {
@@ -145,10 +149,33 @@ private Object[] constructArgs(ArrayList<LoggedArgument> arguments) {
 }
 ```
 
+3. Invoke the method on the constructed instance with the arguments we have initialized.
 
+Finally, invoke the method on the instance object we have with the arguments.
+
+```java
+private void invokeMethod(LoggedMethod loggedMethod) throws Exception {
+   if (this.accountService == null) {
+      this.accountService = (AccountService) constructInstance(loggedMethod);
+   }
+
+   ArrayList<LoggedArgument> arguments = loggedMethod.getArguments();
+   Class<?>[] parameterTypes = constructParameterTypes(arguments);
+   Method method = accountService.getClass().getDeclaredMethod(loggedMethod.getMethodName(), parameterTypes);
+
+   Object[] args = constructArgs(arguments);
+   method.invoke(accountService, args);
+}
+```
+
+Since we have used reflection as our fundamental solution in this implementation, we will not have to update the bot's code if the main codebase gets an update that might have caused an error otherwise. Such as changes in the order of parameters, or method&parameter name changes.
 
 
 ## How to Test
+
+Make HTTP requests to the API endpoints defined in the main code (AccountController which invokes AccountService methods that we want to track and replicate). These actions will be logged in the actions.logs file.
+
+Call the `replicateActions` on the BotController to trigger our ASEBot.java
 
 We added an endpoint to simply create an instance of `ASEBot` and run the logged actions.
 
@@ -312,8 +339,8 @@ curl --location --request POST 'http://localhost:8080/bot/replicateActions' \
 --data-raw ''
 ```
 
-The actions are taken in the account service class in a sequence of logged actions.
+The methods in the AccountService are invoked in correspondence to logged user actions by the ASEBot.
 
 <img width="1440" alt="asebot-replication" src="https://user-images.githubusercontent.com/29355355/168471202-c13145e6-fb4f-42eb-a96a-b13f14a6af18.png">
 
-These print statements are shown in the console because in the AccountService class each method prints whenever they are triggered meaning that in fact, our bot is replicating actions in sequence to user's behavior
+These print statements are shown in the console because in the AccountService class each method prints a statement about what they do when they are triggered. This means that our bot is successfully replicating user action sequences.
