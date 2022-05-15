@@ -4,6 +4,11 @@ The goal of this repository is to develop a tracking layer for a project and log
 
 We created a sample project called “account management” to implement our user action tracker, which basically performs actions on the `Account` array via methods defined within `AccountService.java`. In order to inject user action tracking routines with minimal changes to the codebase.
 
+## Architecture
+
+![ASEArchitecture drawio](https://user-images.githubusercontent.com/29355355/168487112-0ac559b7-4330-4865-8759-9afc9693fab9.png)
+
+
 ## Bot Implementation
 
 We created a class responsible for replicating user action sequences by invoking methods in the logs. Please check out the [documentation](https://github.com/mithatsk/user-action-tracker/wiki/ASEBot-Implementation) for more detailed information regarding `ASEBot.java`.
