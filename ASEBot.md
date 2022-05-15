@@ -161,7 +161,7 @@ public void replicateActions() throws Exception {
 }
 ```
 
-First step to test is calling endpoints of the main project that we have previously created.
+The first step to test is calling the endpoints of the main project that we have previously created. You can call the endpoints in your preferred order. We have provided a sample below:
 
 1. Create an account:
 
@@ -173,30 +173,113 @@ curl --location --request POST 'http://localhost:8080/account/new' \
 }'
 ```
 
+2. Check the created account with the account number.
 
-2. Deposit some amount using the account number returned from the previous request's response:
+```bash
+curl --location --request GET 'http://localhost:8080/account' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountNumber": "1a343799-bcee-4dbb-a627-b8545d73e1b2"
+}'
+``` 
+
+3. Deposit some amount using the account number returned from the previous request's response:
 
 ```bash
 curl --location --request PUT 'http://localhost:8080/account/deposit' \
 --header 'Content-Type: application/json' \
 --data-raw '{
-    "accountNumber": "63a8f359-e161-422f-bb89-6e639200840a",
+    "accountNumber": "1a343799-bcee-4dbb-a627-b8545d73e1b2",
     "amount": 54.0
 }'
 ```
 
-3. Widthraw some amount from the created account.
+4. Widthraw some amount from the created account. This should not deduct the amount from the balance since balance is insufficient.
 
 ```bash
 curl --location --request PUT 'http://localhost:8080/account/withdraw' \
 --header 'Content-Type: application/json' \
 --data-raw '{
-    "accountNumber": "63a8f359-e161-422f-bb89-6e639200840a",
+    "accountNumber": "1a343799-bcee-4dbb-a627-b8545d73e1b2",
     "amount": 1220.0
 }'
 ```
 
-4. List the accounts
+5. Deposit more into the account.
+
+```bash
+curl --location --request PUT 'http://localhost:8080/account/deposit' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountNumber": "1a343799-bcee-4dbb-a627-b8545d73e1b2",
+    "amount": 2000.0
+}'
+```
+
+6. Change name of the account.
+
+```bash
+curl --location --request PUT 'http://localhost:8080/account/changeName' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountNumber": "1a343799-bcee-4dbb-a627-b8545d73e1b2",
+    "newName": "debit account"
+}'
+````
+
+7. Get name of the account.
+
+```bash
+curl --location --request GET 'http://localhost:8080/account/name' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountNumber": "1a343799-bcee-4dbb-a627-b8545d73e1b2"
+}'
+```
+
+8. Create another new account.
+
+```bash
+curl --location --request POST 'http://localhost:8080/account/new' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountName": "saving account"
+}'
+```
+
+9. Withdraw again from the first account
+
+```bash
+curl --location --request PUT 'http://localhost:8080/account/withdraw' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountNumber": "1a343799-bcee-4dbb-a627-b8545d73e1b2",
+    "amount": 1054.0
+}'
+```
+
+10. Create a new account.
+
+```bash
+curl --location --request POST 'http://localhost:8080/account/new' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountName": "saving account"
+}'
+```
+
+11. Deposit to newest account.
+
+```bash
+curl --location --request PUT 'http://localhost:8080/account/deposit' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "accountNumber": "f9f275ef-a359-448d-a4ed-e4bb8be524ea",
+    "amount": 2000.0
+}'
+```
+
+12. List the accounts
 
 ```bash
 curl --location --request GET 'http://localhost:8080/account/list'
@@ -207,10 +290,18 @@ You can call other methods available on the API with the curl commands or via th
 Now, if we check the `logs/actions.log' file the actions we have taken should be listed.
 
 ```logs
-{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"createAccount","response":{"content":{"accountNumber":"63a8f359-e161-422f-bb89-6e639200840a","accountName":"saving account","balance":0.0},"typeName":"com.aprilhorizon.accountmanagement.Account"},"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"12-05-2022 19:12:39","arguments":[{"parameter":"accountName","argument":"saving account","typeName":"java.lang.String"},{"parameter":"accountNumber","argument":"63a8f359-e161-422f-bb89-6e639200840a","typeName":"java.lang.String"}]},
-{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"deposit","response":null,"executionDuration":"1","executionDurationUnit":"millis","executionDateTime":"12-05-2022 19:13:34","arguments":[{"parameter":"accountNumber","argument":"63a8f359-e161-422f-bb89-6e639200840a","typeName":"java.lang.String"},{"parameter":"amount","argument":"54.0","typeName":"java.lang.Double"}]},
-{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"withdraw","response":null,"executionDuration":"1","executionDurationUnit":"millis","executionDateTime":"12-05-2022 19:14:29","arguments":[{"parameter":"accountNumber","argument":"63a8f359-e161-422f-bb89-6e639200840a","typeName":"java.lang.String"},{"parameter":"amount","argument":"1220.0","typeName":"java.lang.Double"}]},
-{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"getAccounts","response":{"content":[{"accountNumber":"ca782003-6365-4da6-8cd4-877ad79eed86","accountName":"saving account","balance":0.0},{"accountNumber":"63a8f359-e161-422f-bb89-6e639200840a","accountName":"saving account","balance":54.0}],"typeName":"java.util.ArrayList"},"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"12-05-2022 19:19:38","arguments":[]}
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"createAccount","response":{"content":{"accountNumber":"1a343799-bcee-4dbb-a627-b8545d73e1b2","accountName":"saving account","balance":0.0},"typeName":"com.aprilhorizon.accountmanagement.Account"},"executionDuration":"70","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:27:08","arguments":[{"parameter":"accountName","argument":"saving account","typeName":"java.lang.String"},{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"getAccount","response":{"content":{"accountNumber":"1a343799-bcee-4dbb-a627-b8545d73e1b2","accountName":"saving account","balance":0.0},"typeName":"com.aprilhorizon.accountmanagement.Account"},"executionDuration":"2","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:27:24","arguments":[{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"deposit","response":null,"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:28:08","arguments":[{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"},{"parameter":"amount","argument":"54.0","typeName":"java.lang.Double"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"withdraw","response":null,"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:28:27","arguments":[{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"},{"parameter":"amount","argument":"1220.0","typeName":"java.lang.Double"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"deposit","response":null,"executionDuration":"1","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:29:10","arguments":[{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"},{"parameter":"amount","argument":"2000.0","typeName":"java.lang.Double"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"changeName","response":null,"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:29:32","arguments":[{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"},{"parameter":"newName","argument":"debit account","typeName":"java.lang.String"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"getAccountName","response":{"content":"debit account","typeName":"java.lang.String"},"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:30:11","arguments":[{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"createAccount","response":{"content":{"accountNumber":"c2b3ad6d-9e29-49d2-8621-2de284410caf","accountName":"saving account","balance":0.0},"typeName":"com.aprilhorizon.accountmanagement.Account"},"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:30:59","arguments":[{"parameter":"accountName","argument":"saving account","typeName":"java.lang.String"},{"parameter":"accountNumber","argument":"c2b3ad6d-9e29-49d2-8621-2de284410caf","typeName":"java.lang.String"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"withdraw","response":null,"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:31:17","arguments":[{"parameter":"accountNumber","argument":"1a343799-bcee-4dbb-a627-b8545d73e1b2","typeName":"java.lang.String"},{"parameter":"amount","argument":"1054.0","typeName":"java.lang.Double"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"createAccount","response":{"content":{"accountNumber":"f9f275ef-a359-448d-a4ed-e4bb8be524ea","accountName":"saving account","balance":0.0},"typeName":"com.aprilhorizon.accountmanagement.Account"},"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:31:29","arguments":[{"parameter":"accountName","argument":"saving account","typeName":"java.lang.String"},{"parameter":"accountNumber","argument":"f9f275ef-a359-448d-a4ed-e4bb8be524ea","typeName":"java.lang.String"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"deposit","response":null,"executionDuration":"0","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:31:51","arguments":[{"parameter":"accountNumber","argument":"f9f275ef-a359-448d-a4ed-e4bb8be524ea","typeName":"java.lang.String"},{"parameter":"amount","argument":"2000.0","typeName":"java.lang.Double"}]},
+{"className":"class com.aprilhorizon.accountmanagement.AccountService","methodName":"getAccounts","response":{"content":[{"accountNumber":"1a343799-bcee-4dbb-a627-b8545d73e1b2","accountName":"debit account","balance":1000.0},{"accountNumber":"c2b3ad6d-9e29-49d2-8621-2de284410caf","accountName":"saving account","balance":0.0},{"accountNumber":"f9f275ef-a359-448d-a4ed-e4bb8be524ea","accountName":"saving account","balance":2000.0}],"typeName":"java.util.ArrayList"},"executionDuration":"1","executionDurationUnit":"millis","executionDateTime":"15-05-2022 13:32:10","arguments":[]}
 ```
 
 
@@ -223,7 +314,6 @@ curl --location --request POST 'http://localhost:8080/bot/replicateActions' \
 
 The actions are taken in the account service class in a sequence of logged actions.
 
-<img width="1439" alt="Screen Shot 2022-05-12 at 20 20 15" src="https://user-images.githubusercontent.com/29355355/168142641-9db31445-5cc8-4b22-85c9-664a19242944.png">
+<img width="1440" alt="asebot-replication" src="https://user-images.githubusercontent.com/29355355/168471202-c13145e6-fb4f-42eb-a96a-b13f14a6af18.png">
 
-
-
+These print statements are shown in the console because in the AccountService class each method prints whenever they are triggered meaning that in fact, our bot is replicating actions in sequence to user's behavior
