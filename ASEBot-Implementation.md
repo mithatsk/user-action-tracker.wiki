@@ -171,7 +171,9 @@ private void invokeMethod(LoggedMethod loggedMethod) throws Exception {
 Since we have used reflection as our fundamental solution in this implementation, we will not have to update the bot's code if the main codebase gets an update that might have caused an error otherwise. Such as changes in the order of parameters, or method&parameter name changes.
 
 
-## How to Test
+## How to Test (Deprecated)
+
+**Please refer to the [How to run and test](https://github.com/mithatsk/user-action-tracker/wiki/How-to-run-and-test) page for the updated guide.**
 
 Make HTTP requests to the API endpoints defined in the main code (AccountController which invokes AccountService methods that we want to track and replicate). These actions will be logged in the actions.logs file.
 
